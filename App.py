@@ -240,16 +240,31 @@ with tab_admin:
     except Exception:
         expected_pass = ""
 
-    admin_pass = st.text_input(
-        "Введите пароль администратора и нажмите Enter:", type="password"
-    )
+    if "is_admin" not in st.session_state:
+        st.session_state["is_admin"] = False
 
     if not expected_pass:
         st.warning("Пароль администратора не настроен в секретах сервера.")
-    elif admin_pass != expected_pass:
-        st.info("Введите пароль администратора и нажмите Enter для доступа к управлению моделями.")
+    elif not st.session_state["is_admin"]:
+        admin_pass = st.text_input(
+            "Введите пароль администратора и нажмите Enter:", type="password"
+        )
+        if admin_pass == expected_pass:
+            st.session_state["is_admin"] = True
+            st.rerun()
+        elif admin_pass:
+            st.error("Неверный пароль.")
+        else:
+            st.info("Введите пароль администратора и нажмите Enter для доступа к управлению моделями.")
     else:
-        st.success("Режим администратора активирован")
+        col_status, col_logout = st.columns([4, 1])
+        with col_status:
+            st.success("Режим администратора активирован")
+        with col_logout:
+            if st.button("Выйти"):
+                st.session_state["is_admin"] = False
+                st.rerun()
+
         st.warning(
             "⚠️ Внимание: LOO-метрики рассчитаны на малой выборке (8–14 строк, 3"
             " рецептуры) и не отражают обобщающую способность. Ошибка на"
