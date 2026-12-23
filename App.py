@@ -235,10 +235,7 @@ def update_str_model():
 with tab_admin:
     st.subheader("⚙️ Управление моделями и контроль качества (MLOps)")
 
-    expected_pass = st.secrets.get("ADMIN_PASSWORD", os.getenv("ADMIN_PASSWORD", ""))
-
-    admin_pass = st.text_input(
-        "Введите пароль администратора и нажмите Enter:", type="password"
+    expected_pass = st.secrets.get("ADMIN_PASSWORD", "")
     )
 
     if not expected_pass:
