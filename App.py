@@ -234,13 +234,27 @@ def update_str_model():
 # ВКЛАДКА 4: ПАНЕЛЬ АДМИНИСТРАТОРА
 with tab_admin:
     st.subheader("⚙️ Управление моделями и контроль качества (MLOps)")
-    admin_pass = st.text_input("Введите пароль администратора (admin) и нажмите Enter:", type="password")
 
-    if admin_pass != "admin":
-        st.info("Введите пароль `admin` и нажмите Enter для доступа к управлению моделями.")
+    expected_pass = st.secrets.get("ADMIN_PASSWORD", os.getenv("ADMIN_PASSWORD", ""))
+
+    admin_pass = st.text_input(
+        "Введите пароль администратора и нажмите Enter:", type="password"
+    )
+
+    if not expected_pass:
+        st.warning("Пароль администратора не настроен в секретах сервера.")
+    elif admin_pass != expected_pass:
+        st.info("Введите пароль администратора и нажмите Enter для доступа к управлению моделями.")
     else:
         st.success("Режим администратора активирован")
+        st.warning(
+            "⚠️ Внимание: LOO-метрики рассчитаны на малой выборке (8–14 строк, 3"
+            " рецептуры) и не отражают обобщающую способность. Ошибка на"
+            " независимой контрольной точке (test_row_14): Ridge = 0.37%, Voting"
+            " Ensemble = 12.46%."
+        )
         st.divider()
+
 
         st.markdown("### 1. Настройка модели: Модуль упругости при растяжении")
         selected_mod = st.selectbox(
